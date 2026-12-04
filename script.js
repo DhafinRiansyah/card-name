@@ -1,7 +1,7 @@
 // ===== GANTI DATA KAMU DI SINI =====
 const profile = {
-  name: "Dhafin Riasnsyah",
-  roles: ["Web Developer", "Gamer", "Content Creator"],
+  name: "Dhafin Riansyah",
+  roles: ["Web Developer", "Gamer", "Student"],
   bio: "Main game wkwkkwkwkw.",
   photo: "", // contoh: "foto.jpg" (kosongkan untuk pakai inisial)
   email: "dhafinriansyah@gmail.com",
@@ -192,7 +192,11 @@ $("shareBtn").addEventListener("click", async () => {
 // Mode gelap / terang
 function setTheme(light) {
   document.documentElement.classList.toggle("light", light);
-  $("themeBtn").textContent = light ? "Mode gelap" : "Mode terang";
+  $("themeBtn").textContent = light ? "🌙" : "☀️";
+  $("themeBtn").setAttribute(
+    "aria-label",
+    light ? "Mode gelap" : "Mode terang",
+  );
 }
 let saved = null;
 try {
@@ -337,8 +341,14 @@ slider.addEventListener(
 const decor = $("decor");
 // [ikon, posisi x (%), posisi y (%), ukuran (rem), durasi (detik)]
 [
-  ["🎮", 8, 14, 3.2, 4], ["👾", 18, 40, 2.4, 5], ["🕹️", 7, 66, 2.8, 4.5], ["⚔️", 20, 86, 2.2, 5.5],
-  ["🏆", 82, 18, 2.6, 5], ["🎧", 91, 42, 3, 4.2], ["🎯", 80, 68, 2.4, 5.8], ["🔫", 90, 86, 2.6, 4.8],
+  ["🎮", 8, 14, 3.2, 4],
+  ["👾", 18, 40, 2.4, 5],
+  ["🕹️", 7, 66, 2.8, 4.5],
+  ["⚔️", 20, 86, 2.2, 5.5],
+  ["🏆", 82, 18, 2.6, 5],
+  ["🎧", 91, 42, 3, 4.2],
+  ["🎯", 80, 68, 2.4, 5.8],
+  ["🔫", 90, 86, 2.6, 4.8],
 ].forEach(([icon, x, y, size, time]) => {
   const el = document.createElement("span");
   el.className = "float";
@@ -368,8 +378,13 @@ const music = $("music");
 music.volume = 0.4;
 
 function updateMusicButton() {
-  $("musicBtn").textContent = music.paused ? "▶ Putar musik" : "⏸ Jeda musik";
-  $("musicBtn").setAttribute("aria-pressed", String(!music.paused));
+  const playing = !music.paused;
+  $("player").classList.toggle("playing", playing);
+  $("musicIcon").textContent = playing ? "❚❚" : "▶";
+  $("musicBtn").setAttribute(
+    "aria-label",
+    playing ? "Jeda musik" : "Putar musik",
+  );
 }
 music.addEventListener("play", updateMusicButton);
 music.addEventListener("pause", updateMusicButton);
@@ -380,4 +395,22 @@ $("musicBtn").addEventListener("click", async () => {
   } catch {
     toast("Musik gagal diputar");
   }
+});
+
+// Bar progres: bergerak mengikuti lagu, bisa diklik atau digeser
+function showProgress(percent) {
+  $("progress").value = percent;
+  $("progress").style.setProperty("--done", `${percent}%`);
+}
+music.addEventListener("timeupdate", () => {
+  if (music.duration) showProgress((music.currentTime / music.duration) * 100);
+});
+music.addEventListener("loadedmetadata", () => {
+  // Kalau bar sudah digeser sebelum lagu dimuat, mulai dari posisi itu
+  music.currentTime = ($("progress").value / 100) * music.duration;
+});
+$("progress").addEventListener("input", () => {
+  const percent = Number($("progress").value);
+  showProgress(percent);
+  if (music.duration) music.currentTime = (percent / 100) * music.duration;
 });
