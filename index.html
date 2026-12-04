@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="decor" id="decor" aria-hidden="true"></div>
   <button id="themeBtn" class="theme-btn" type="button">Mode terang</button>
 
   <main>
@@ -57,6 +58,15 @@
       <p>Segera hadir.</p>
     </div>
   </section>
+
+  <footer class="credit">
+    Musik: Cartoon, Jéja - On &amp; On (feat. Daniel Levi) [NCS Release].<br>
+    Music provided by NoCopyrightSounds.
+    <a href="https://ncs.io/onandon" target="_blank" rel="noopener">ncs.io/onandon</a>
+  </footer>
+
+  <button class="btn music-btn" id="musicBtn" type="button" aria-pressed="false">▶ Putar musik</button>
+  <audio id="music" src="lagu/lagu.mp3" loop preload="none"></audio>
 
   <div class="toast" id="toast" role="status"></div>
   <script src="script.js"></script>

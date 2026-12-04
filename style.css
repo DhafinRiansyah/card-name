@@ -172,6 +172,70 @@ h1 { font-size: 1.6rem; }
   color: var(--muted);
 }
 
+/* Grid neon + cahaya kursor + ikon melayang */
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.decor::before, .decor::after { content: ""; position: absolute; inset: 0; }
+.decor::before {
+  background-image: linear-gradient(rgba(124,108,255,.16) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(124,108,255,.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.decor::after {
+  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 30%), rgba(34,211,197,.22), transparent 70%);
+}
+.float {
+  position: absolute;
+  font-size: var(--size);
+  opacity: .75;
+  filter: drop-shadow(0 0 10px var(--accent));
+  animation: float var(--time) ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(-18px) rotate(-10deg); }
+  to { transform: translateY(18px) rotate(10deg); }
+}
+.spark {
+  position: fixed;
+  z-index: 5;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 10px var(--accent2);
+  pointer-events: none;
+  animation: spark .7s ease-out forwards;
+}
+@keyframes spark { to { opacity: 0; transform: translateY(18px) scale(.2); } }
+
+.music-btn { position: fixed; right: 16px; bottom: 16px; z-index: 10; }
+.credit { color: var(--muted); font-size: .75rem; line-height: 1.6; text-align: center; padding-bottom: 40px; }
+.credit a { color: inherit; }
+
+/* Layar sempit: ikon lebih sedikit dan samar */
+@media (max-width: 900px) {
+  .float { opacity: .3; font-size: 1.4rem; }
+  .float:nth-child(even) { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* HP dengan "mode desktop": layar sentuh, tapi lebarnya dianggap seperti komputer.
+   Isi diperbesar supaya tulisan dan tombol tidak mengecil. */
+@media (pointer: coarse) and (min-width: 700px) and (max-aspect-ratio: 3/5) {
+  main, .section, .credit, .theme-btn, .music-btn, .toast { zoom: 1.7; }
+}
+
+/* HP dimiringkan (landscape): kartu dibuat lebih pendek */
+@media (max-height: 500px) {
+  .face { min-height: 0; padding: 18px; gap: 8px; }
+  .avatar { width: 72px; height: 72px; font-size: 1.5rem; }
+  body { gap: 32px; }
 }

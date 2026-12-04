@@ -8,21 +8,47 @@ const profile = {
   phone: "ask from email",
   location: "Indonesia",
   socials: [
-    { label: "GitHub", url: "https://github.com/username" },
-    { label: "LinkedIn", url: "https://linkedin.com/in/username" },
-    { label: "Instagram", url: "https://instagram.com/username" },
+    { label: "GitHub", url: "https://github.com/DhafinRiansyah" },
+    { label: "LinkedIn", url: "-" },
+    {
+      label: "Instagram",
+      url: "https://www.instagram.com/dhafinriansyah?evlk=aWltOTFzY2dpeDgx",
+    },
   ],
 };
 
 // Daftar game. Kalau url kosong, tombolnya jadi "Salin username"
 const games = [
-  { title: "Steam", username: "dhafinriansyah", photo: "foto/steam_profile.png",
-    url: "https://steamcommunity.com/id/dhafinriansyah/" },
-  { title: "Roblox", username: "@Growganothdevil", photo: "foto/roblox_profile.png",
-    url: "https://www.roblox.com/share?code=fadcc039d3e5684d98b76598c8cb8156&type=Profile&source=ProfileShare&stamp=1796351073037" },
-  { title: "Mobile Legends", username: "Lazy_Corpse", photo: "foto/mobile_legendprofil.jpeg", url: "" },
-  { title: "Delta Force", username: "Lazy_Corpse", photo: "foto/deltaforce_png.jpeg", url: "" },
-  { title: "Discord", username: "dhafin7274", photo: "foto/profile_discord.png", url: "" },
+  {
+    title: "Steam",
+    username: "dhafinriansyah",
+    photo: "foto/steam_profile.png",
+    url: "https://steamcommunity.com/id/dhafinriansyah/",
+  },
+  {
+    title: "Roblox",
+    username: "@Growganothdevil",
+    photo: "foto/roblox_profile.png",
+    url: "https://www.roblox.com/share?code=fadcc039d3e5684d98b76598c8cb8156&type=Profile&source=ProfileShare&stamp=1796351073037",
+  },
+  {
+    title: "Mobile Legends",
+    username: "Lazy_Corpse",
+    photo: "foto/mobile_legendprofil.jpeg",
+    url: "",
+  },
+  {
+    title: "Delta Force",
+    username: "Lazy_Corpse",
+    photo: "foto/deltaforce_png.jpeg",
+    url: "",
+  },
+  {
+    title: "Discord",
+    username: "dhafin7274",
+    photo: "foto/profile_discord.png",
+    url: "",
+  },
 ];
 // ===================================
 
@@ -56,6 +82,7 @@ if (profile.photo) {
 }
 
 profile.socials.forEach(({ label, url }) => {
+  if (!url.startsWith("http")) return; // link kosong atau "-" tidak ditampilkan
   const a = document.createElement("a");
   a.textContent = label;
   a.href = url;
@@ -234,7 +261,11 @@ const pause = () => (pausedUntil = performance.now() + 2000);
 function autoSlide(time) {
   const step = Math.min(time - lastTime, 50) / 1000;
   lastTime = time;
-  const busy = hovering || drag || time < pausedUntil || slider.contains(document.activeElement);
+  const busy =
+    hovering ||
+    drag ||
+    time < pausedUntil ||
+    slider.contains(document.activeElement);
   if (busy || reduceMotion) {
     position = slider.scrollLeft;
   } else {
@@ -245,7 +276,10 @@ function autoSlide(time) {
 }
 requestAnimationFrame(autoSlide);
 
-slider.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (hovering = true));
+slider.addEventListener(
+  "pointerenter",
+  (e) => e.pointerType === "mouse" && (hovering = true),
+);
 slider.addEventListener("pointerleave", () => (hovering = false));
 ["touchstart", "touchmove", "wheel", "scroll"].forEach((name) =>
   slider.addEventListener(
@@ -298,3 +332,52 @@ slider.addEventListener(
   },
   true,
 );
+
+// ===== Hiasan: ikon melayang di kiri dan kanan =====
+const decor = $("decor");
+// [ikon, posisi x (%), posisi y (%), ukuran (rem), durasi (detik)]
+[
+  ["🎮", 8, 14, 3.2, 4], ["👾", 18, 40, 2.4, 5], ["🕹️", 7, 66, 2.8, 4.5], ["⚔️", 20, 86, 2.2, 5.5],
+  ["🏆", 82, 18, 2.6, 5], ["🎧", 91, 42, 3, 4.2], ["🎯", 80, 68, 2.4, 5.8], ["🔫", 90, 86, 2.6, 4.8],
+].forEach(([icon, x, y, size, time]) => {
+  const el = document.createElement("span");
+  el.className = "float";
+  el.textContent = icon;
+  el.style.cssText = `left:${x}%;top:${y}%;--size:${size}rem;--time:${time}s`;
+  decor.append(el);
+});
+
+// Cahaya dan partikel mengikuti mouse
+let lastSpark = 0;
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  decor.style.setProperty("--x", `${e.clientX}px`);
+  decor.style.setProperty("--y", `${e.clientY}px`);
+  if (reduceMotion || e.timeStamp - lastSpark < 50) return;
+  lastSpark = e.timeStamp;
+  const spark = document.createElement("i");
+  spark.className = "spark";
+  spark.style.left = `${e.clientX}px`;
+  spark.style.top = `${e.clientY}px`;
+  document.body.append(spark);
+  setTimeout(() => spark.remove(), 700);
+});
+
+// ===== Musik =====
+const music = $("music");
+music.volume = 0.4;
+
+function updateMusicButton() {
+  $("musicBtn").textContent = music.paused ? "▶ Putar musik" : "⏸ Jeda musik";
+  $("musicBtn").setAttribute("aria-pressed", String(!music.paused));
+}
+music.addEventListener("play", updateMusicButton);
+music.addEventListener("pause", updateMusicButton);
+$("musicBtn").addEventListener("click", async () => {
+  if (!music.paused) return music.pause();
+  try {
+    await music.play();
+  } catch {
+    toast("Musik gagal diputar");
+  }
+});
