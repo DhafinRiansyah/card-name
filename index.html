@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kartu Nama Digital</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="themeBtn" class="theme-btn" type="button">Mode terang</button>
+
+  <main>
+    <div class="scene" id="scene">
+      <div class="tilt" id="tilt">
+        <div class="card" id="card">
+
+          <section class="face front" id="front">
+            <div class="avatar" id="avatar"></div>
+            <h1 id="name"></h1>
+            <p class="role"><span id="typing"></span><span class="cursor">|</span></p>
+            <p class="bio" id="bio"></p>
+            <button class="btn flip-btn" type="button">Lihat kontak</button>
+          </section>
+
+          <section class="face back" id="back" inert>
+            <h2>Kontak</h2>
+            <ul class="contacts">
+              <li><span>Email</span><a id="email"></a></li>
+              <li><span>Telepon</span><a id="phone"></a></li>
+              <li><span>Lokasi</span><b id="location"></b></li>
+            </ul>
+            <nav class="socials" id="socials"></nav>
+            <div class="actions">
+              <button class="btn" id="copyBtn" type="button">Salin email</button>
+              <button class="btn" id="saveBtn" type="button">Simpan kontak</button>
+              <button class="btn" id="shareBtn" type="button">Bagikan</button>
+            </div>
+            <button class="link flip-btn" type="button">Kembali</button>
+          </section>
+
+        </div>
+      </div>
+    </div>
+    <p class="hint">Klik kartu untuk membaliknya</p>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
