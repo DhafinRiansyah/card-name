@@ -1,18 +1,29 @@
 // ===== GANTI DATA KAMU DI SINI =====
 const profile = {
-  name: "Nama Kamu",
-  roles: ["Web Developer", "UI Designer", "Content Creator"],
-  bio: "Suka membuat website yang simpel, cepat, dan enak dipakai.",
+  name: "Dhafin Riasnsyah",
+  roles: ["Web Developer", "Gamer", "Content Creator"],
+  bio: "Main game wkwkkwkwkw.",
   photo: "", // contoh: "foto.jpg" (kosongkan untuk pakai inisial)
-  email: "nama@example.com",
-  phone: "+62 800 0000 0000",
+  email: "dhafinriansyah@gmail.com",
+  phone: "ask from email",
   location: "Indonesia",
   socials: [
     { label: "GitHub", url: "https://github.com/username" },
     { label: "LinkedIn", url: "https://linkedin.com/in/username" },
-    { label: "Instagram", url: "https://instagram.com/username" }
-  ]
+    { label: "Instagram", url: "https://instagram.com/username" },
+  ],
 };
+
+// Daftar game. Kalau url kosong, tombolnya jadi "Salin username"
+const games = [
+  { title: "Steam", username: "dhafinriansyah", photo: "foto/steam_profile.png",
+    url: "https://steamcommunity.com/id/dhafinriansyah/" },
+  { title: "Roblox", username: "@Growganothdevil", photo: "foto/roblox_profile.png",
+    url: "https://www.roblox.com/share?code=fadcc039d3e5684d98b76598c8cb8156&type=Profile&source=ProfileShare&stamp=1796351073037" },
+  { title: "Mobile Legends", username: "Lazy_Corpse", photo: "foto/mobile_legendprofil.jpeg", url: "" },
+  { title: "Delta Force", username: "Lazy_Corpse", photo: "foto/deltaforce_png.jpeg", url: "" },
+  { title: "Discord", username: "dhafin7274", photo: "foto/profile_discord.png", url: "" },
+];
 // ===================================
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +36,10 @@ $("location").textContent = profile.location;
 $("email").textContent = profile.email;
 $("email").href = `mailto:${profile.email}`;
 $("phone").textContent = profile.phone;
-$("phone").href = `tel:${profile.phone.replace(/\s/g, "")}`;
+// Link telepon hanya dipasang kalau isinya memang nomor
+if (/\d/.test(profile.phone)) {
+  $("phone").href = `tel:${profile.phone.replace(/\s/g, "")}`;
+}
 
 if (profile.photo) {
   const img = document.createElement("img");
@@ -33,7 +47,12 @@ if (profile.photo) {
   img.alt = profile.name;
   $("avatar").append(img);
 } else {
-  $("avatar").textContent = profile.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  $("avatar").textContent = profile.name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 }
 
 profile.socials.forEach(({ label, url }) => {
@@ -46,7 +65,9 @@ profile.socials.forEach(({ label, url }) => {
 });
 
 // Efek mengetik
-let role = 0, char = 0, deleting = false;
+let role = 0,
+  char = 0,
+  deleting = false;
 function type() {
   const text = profile.roles[role];
   char += deleting ? -1 : 1;
@@ -84,7 +105,10 @@ $("scene").addEventListener("pointermove", (e) => {
   const y = (e.clientY - r.top) / r.height - 0.5;
   $("tilt").style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 8}deg)`;
 });
-$("scene").addEventListener("pointerleave", () => ($("tilt").style.transform = ""));
+$("scene").addEventListener(
+  "pointerleave",
+  () => ($("tilt").style.transform = ""),
+);
 
 // Notifikasi
 let toastTimer;
@@ -104,7 +128,9 @@ async function copy(text, message) {
   }
 }
 
-$("copyBtn").addEventListener("click", () => copy(profile.email, "Email disalin"));
+$("copyBtn").addEventListener("click", () =>
+  copy(profile.email, "Email disalin"),
+);
 
 // Unduh kontak (.vcf)
 $("saveBtn").addEventListener("click", () => {
@@ -115,8 +141,8 @@ $("saveBtn").addEventListener("click", () => {
     `FN:${profile.name}`,
     `TITLE:${profile.roles[0]}`,
     `EMAIL:${profile.email}`,
-    `TEL:${profile.phone}`,
-    "END:VCARD"
+    ...(/\d/.test(profile.phone) ? [`TEL:${profile.phone}`] : []),
+    "END:VCARD",
   ].join("\r\n");
   const url = URL.createObjectURL(new Blob([vcard], { type: "text/vcard" }));
   const a = document.createElement("a");
@@ -142,10 +168,133 @@ function setTheme(light) {
   $("themeBtn").textContent = light ? "Mode gelap" : "Mode terang";
 }
 let saved = null;
-try { saved = localStorage.getItem("theme"); } catch {}
+try {
+  saved = localStorage.getItem("theme");
+} catch {}
 setTheme(saved === "light");
 $("themeBtn").addEventListener("click", () => {
   const light = !document.documentElement.classList.contains("light");
   setTheme(light);
-  try { localStorage.setItem("theme", light ? "light" : "dark"); } catch {}
+  try {
+    localStorage.setItem("theme", light ? "light" : "dark");
+  } catch {}
 });
+
+// ===== Slider Game I Play =====
+const slider = $("slider");
+
+function gameCard({ title, username, photo, url }) {
+  const card = document.createElement("article");
+  card.className = "game";
+  const img = document.createElement("img");
+  img.src = photo;
+  img.alt = `Profil ${title}`;
+  const h3 = document.createElement("h3");
+  h3.textContent = title;
+  const p = document.createElement("p");
+  p.textContent = username;
+  const action = document.createElement(url ? "a" : "button");
+  action.className = "btn";
+  action.draggable = false;
+  if (url) {
+    action.textContent = "Lihat profil";
+    action.href = url;
+    action.target = "_blank";
+    action.rel = "noopener";
+  } else {
+    action.textContent = "Salin username";
+    action.type = "button";
+    action.addEventListener("click", () => copy(username, "Username disalin"));
+  }
+  card.append(img, h3, p, action);
+  return card;
+}
+
+// Kartu digandakan supaya bisa berputar terus tanpa ujung
+const originals = games.map(gameCard);
+const clones = games.map(gameCard);
+clones.forEach((c) => {
+  c.setAttribute("aria-hidden", "true");
+  c.querySelector(".btn").tabIndex = -1;
+});
+slider.append(...originals, ...clones);
+
+const loopWidth = () => clones[0].offsetLeft - originals[0].offsetLeft;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPEED = 30; // piksel per detik
+let position = 0,
+  lastTime = 0,
+  pausedUntil = 0,
+  hovering = false,
+  drag = null,
+  dragged = false;
+
+const pause = () => (pausedUntil = performance.now() + 2000);
+
+function autoSlide(time) {
+  const step = Math.min(time - lastTime, 50) / 1000;
+  lastTime = time;
+  const busy = hovering || drag || time < pausedUntil || slider.contains(document.activeElement);
+  if (busy || reduceMotion) {
+    position = slider.scrollLeft;
+  } else {
+    position = (position + SPEED * step) % loopWidth();
+    slider.scrollLeft = position;
+  }
+  requestAnimationFrame(autoSlide);
+}
+requestAnimationFrame(autoSlide);
+
+slider.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (hovering = true));
+slider.addEventListener("pointerleave", () => (hovering = false));
+["touchstart", "touchmove", "wheel", "scroll"].forEach((name) =>
+  slider.addEventListener(
+    name,
+    () => {
+      if (name !== "scroll") pause();
+      else if (slider.scrollLeft >= loopWidth()) {
+        slider.scrollLeft -= loopWidth();
+        if (drag) drag.left -= loopWidth();
+      }
+    },
+    { passive: true },
+  ),
+);
+
+// Geser pakai mouse (di HP sudah otomatis bisa swipe)
+slider.addEventListener("pointerdown", (e) => {
+  dragged = false;
+  if (slider.scrollLeft < 1) slider.scrollLeft += loopWidth();
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  drag = { x: e.clientX, left: slider.scrollLeft };
+});
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const move = e.clientX - drag.x;
+  if (Math.abs(move) > 5) {
+    dragged = true;
+    slider.classList.add("dragging");
+  }
+  let left = drag.left - move;
+  if (left < 0) {
+    drag.left += loopWidth();
+    left += loopWidth();
+  }
+  slider.scrollLeft = left;
+});
+window.addEventListener("pointerup", () => {
+  if (drag) pause();
+  drag = null;
+  slider.classList.remove("dragging");
+});
+// Setelah menggeser, jangan sampai tombol atau link ikut terklik
+slider.addEventListener(
+  "click",
+  (e) => {
+    if (!dragged) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragged = false;
+  },
+  true,
+);
